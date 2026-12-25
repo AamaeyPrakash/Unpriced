@@ -1,0 +1,872 @@
+[
+{
+"term": "Bull market",
+"def": "A long stretch of rising prices, often called from a 20% gain off a low",
+"cat": "Markets and trading"
+},
+{
+"term": "Bear market",
+"def": "A fall of 20% or more from a recent peak, with gloomy sentiment",
+"cat": "Markets and trading"
+},
+{
+"term": "Correction",
+"def": "A drop of 10–20% from a recent high; \"correction territory\"",
+"cat": "Markets and trading"
+},
+{
+"term": "Rally / relief rally",
+"def": "A sharp rise; \"relief\" when it follows bad news that turned out less bad",
+"cat": "Markets and trading"
+},
+{
+"term": "Sell-off / rout",
+"def": "A fast, broad drop in prices; \"rout\" for a severe one",
+"cat": "Markets and trading"
+},
+{
+"term": "Risk-on / risk-off",
+"def": "Mood labels: buying risky assets (stocks, high yield) vs fleeing to safety (Treasuries, gold, yen)",
+"cat": "Markets and trading"
+},
+{
+"term": "Sell America trade",
+"def": "Selling US stocks, bonds and the dollar at the same time, a break from the usual safe-haven pattern",
+"cat": "Markets and trading"
+},
+{
+"term": "TACO trade",
+"def": "Wall Street slang (coined by the FT's Robert Armstrong) for betting that tariff threats get walked back: \"Trump Always Chickens Out\"",
+"cat": "Markets and trading"
+},
+{
+"term": "Volatility",
+"def": "How much and how fast prices swing",
+"cat": "Markets and trading"
+},
+{
+"term": "VIX (fear gauge)",
+"def": "An index of expected 30-day S&P 500 swings, implied by option prices",
+"cat": "Markets and trading"
+},
+{
+"term": "Implied volatility",
+"def": "The volatility that option prices \"imply\" about the future, as opposed to past (realised) volatility",
+"cat": "Markets and trading"
+},
+{
+"term": "Breadth",
+"def": "How many stocks join a move; \"narrow\" means a few giants carry the index",
+"cat": "Markets and trading"
+},
+{
+"term": "Rotation",
+"def": "Money moving from one group (e.g. megacap tech) into another (small caps, value, defensives)",
+"cat": "Markets and trading"
+},
+{
+"term": "Momentum",
+"def": "The tendency of winners to keep winning in the short run; also a strategy",
+"cat": "Markets and trading"
+},
+{
+"term": "Short selling",
+"def": "Borrowing shares, selling them, and hoping to buy them back cheaper",
+"cat": "Markets and trading"
+},
+{
+"term": "Short interest",
+"def": "The share of tradable shares currently sold short",
+"cat": "Markets and trading"
+},
+{
+"term": "Short squeeze",
+"def": "A rising price forces short sellers to buy back, which pushes the price up further",
+"cat": "Markets and trading"
+},
+{
+"term": "Meme stock",
+"def": "A stock driven by social-media retail buying rather than fundamentals",
+"cat": "Markets and trading"
+},
+{
+"term": "Leverage",
+"def": "Using borrowed money to magnify gains and losses",
+"cat": "Markets and trading"
+},
+{
+"term": "Margin call",
+"def": "A broker's demand for more cash when losses eat into a leveraged account",
+"cat": "Markets and trading"
+},
+{
+"term": "Deleveraging / de-grossing",
+"def": "Funds cutting borrowed positions all at once, which can deepen a sell-off",
+"cat": "Markets and trading"
+},
+{
+"term": "Liquidity",
+"def": "How easily you can trade without moving the price; also how much cash is in the system",
+"cat": "Markets and trading"
+},
+{
+"term": "Basis points (bps)",
+"def": "Hundredths of a percentage point: 25 bps = 0.25%",
+"cat": "Markets and trading"
+},
+{
+"term": "Futures",
+"def": "Contracts to buy or sell an asset at a set price on a future date",
+"cat": "Markets and trading"
+},
+{
+"term": "Options (calls/puts)",
+"def": "The right, but not the duty, to buy (call) or sell (put) at a set price",
+"cat": "Markets and trading"
+},
+{
+"term": "0DTE options",
+"def": "Options bought or sold on the day they expire",
+"cat": "Markets and trading"
+},
+{
+"term": "CFD",
+"def": "Contract for difference: a bet on price changes without owning the asset. Popular in the UK, EU and Gulf; barred for US retail",
+"cat": "Markets and trading"
+},
+{
+"term": "Bid-ask spread",
+"def": "The gap between the best buy and sell quotes; a cost of trading",
+"cat": "Markets and trading"
+},
+{
+"term": "ETF",
+"def": "A fund that trades on an exchange like a single stock",
+"cat": "Markets and trading"
+},
+{
+"term": "Index rebalancing",
+"def": "Index providers adding or removing names or changing weights, which forces funds to trade",
+"cat": "Markets and trading"
+},
+{
+"term": "All-time high / record close",
+"def": "The highest level ever reached at the close",
+"cat": "Markets and trading"
+},
+{
+"term": "Market capitalisation",
+"def": "Share price × shares outstanding",
+"cat": "Markets and trading"
+},
+{
+"term": "Buy the dip",
+"def": "Buying after a fall on the view that it is temporary",
+"cat": "Markets and trading"
+},
+{
+"term": "Capitulation",
+"def": "Panic selling that is thought to mark a bottom",
+"cat": "Markets and trading"
+},
+{
+"term": "Priced in",
+"def": "Already reflected in the price, so the news itself doesn't move the market",
+"cat": "Markets and trading"
+},
+{
+"term": "Melt-up",
+"def": "A rally fed by fear of missing out rather than fundamentals",
+"cat": "Markets and trading"
+},
+{
+"term": "FOMC",
+"def": "The Fed committee that sets US interest rates; meets eight times a year",
+"cat": "Macro and central banks"
+},
+{
+"term": "Federal funds rate",
+"def": "The overnight rate banks charge each other; the Fed's main policy lever",
+"cat": "Macro and central banks"
+},
+{
+"term": "Rate cut / hike",
+"def": "Lowering or raising the policy rate",
+"cat": "Macro and central banks"
+},
+{
+"term": "Dot plot",
+"def": "Chart of each Fed official's forecast for the policy rate",
+"cat": "Macro and central banks"
+},
+{
+"term": "Summary of Economic Projections (SEP)",
+"def": "The quarterly Fed forecasts for growth, unemployment and inflation; the dot plot sits inside it",
+"cat": "Macro and central banks"
+},
+{
+"term": "Forward guidance",
+"def": "Central-bank hints about future policy",
+"cat": "Macro and central banks"
+},
+{
+"term": "Data-dependent",
+"def": "Policy will follow incoming numbers rather than a preset path",
+"cat": "Macro and central banks"
+},
+{
+"term": "Hawkish",
+"def": "Leaning towards tighter policy to fight inflation",
+"cat": "Macro and central banks"
+},
+{
+"term": "Dovish",
+"def": "Leaning towards easier policy to support growth",
+"cat": "Macro and central banks"
+},
+{
+"term": "Neutral rate (r)",
+"def": "The rate that neither speeds up nor slows the economy",
+"cat": "Macro and central banks"
+},
+{
+"term": "Restrictive / accommodative",
+"def": "Rates above or below neutral",
+"cat": "Macro and central banks"
+},
+{
+"term": "Quantitative easing (QE)",
+"def": "A central bank buying bonds to push down long rates and add cash to the system",
+"cat": "Macro and central banks"
+},
+{
+"term": "Quantitative tightening (QT)",
+"def": "Shrinking the balance sheet by letting bonds mature without replacing them",
+"cat": "Macro and central banks"
+},
+{
+"term": "Balance-sheet runoff",
+"def": "The mechanics of QT: maturing bonds are not reinvested",
+"cat": "Macro and central banks"
+},
+{
+"term": "Soft landing",
+"def": "Inflation cooled without a recession",
+"cat": "Macro and central banks"
+},
+{
+"term": "Hard landing",
+"def": "Tightening tips the economy into recession",
+"cat": "Macro and central banks"
+},
+{
+"term": "No landing",
+"def": "Growth keeps going but inflation doesn't come down to target",
+"cat": "Macro and central banks"
+},
+{
+"term": "Recession",
+"def": "A broad, lasting decline in activity (US dating is done by the NBER)",
+"cat": "Macro and central banks"
+},
+{
+"term": "Technical recession",
+"def": "Two straight quarters of falling GDP, a rule of thumb used outside the US",
+"cat": "Macro and central banks"
+},
+{
+"term": "Stagflation",
+"def": "Weak growth plus high inflation and rising unemployment",
+"cat": "Macro and central banks"
+},
+{
+"term": "CPI",
+"def": "The consumer price index: prices of a fixed basket of goods and services",
+"cat": "Macro and central banks"
+},
+{
+"term": "Core inflation",
+"def": "Inflation excluding volatile food and energy",
+"cat": "Macro and central banks"
+},
+{
+"term": "PCE / core PCE",
+"def": "The Fed's preferred inflation gauge; broader than CPI with weights updated monthly",
+"cat": "Macro and central banks"
+},
+{
+"term": "Sticky inflation / last mile",
+"def": "Inflation that stalls above target, especially in services and shelter",
+"cat": "Macro and central banks"
+},
+{
+"term": "Disinflation vs deflation",
+"def": "Slower price rises vs actually falling prices",
+"cat": "Macro and central banks"
+},
+{
+"term": "Nonfarm payrolls (NFP)",
+"def": "Monthly count of US jobs added, from the employer survey",
+"cat": "Macro and central banks"
+},
+{
+"term": "Unemployment rate",
+"def": "Jobless people as a share of the labour force, from the household survey",
+"cat": "Macro and central banks"
+},
+{
+"term": "Revisions / benchmark revision",
+"def": "Later corrections to job counts",
+"cat": "Macro and central banks"
+},
+{
+"term": "Yield curve",
+"def": "Yields plotted across maturities (e.g. 2-year vs 10-year, \"2s10s\")",
+"cat": "Macro and central banks"
+},
+{
+"term": "Inversion",
+"def": "Short-term yields above long-term yields, a classic recession warning",
+"cat": "Macro and central banks"
+},
+{
+"term": "Disinversion / steepening",
+"def": "The curve returning to an upward slope",
+"cat": "Macro and central banks"
+},
+{
+"term": "Real yield",
+"def": "Yield after inflation, usually read from TIPS",
+"cat": "Macro and central banks"
+},
+{
+"term": "Fiscal deficit / debt ceiling",
+"def": "Annual government spending above revenue; the legal cap on federal borrowing",
+"cat": "Macro and central banks"
+},
+{
+"term": "Tariffs / reciprocal tariffs",
+"def": "Import taxes; \"reciprocal\" ones were set per country against its trade barriers",
+"cat": "Macro and central banks"
+},
+{
+"term": "De-dollarisation",
+"def": "A lasting fall in the dollar's role in trade, reserves and finance",
+"cat": "Macro and central banks"
+},
+{
+"term": "Sovereign downgrade",
+"def": "A rating agency cutting a government's credit rating",
+"cat": "Macro and central banks"
+},
+{
+"term": "EPS",
+"def": "Earnings per share: net profit ÷ shares",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "P/E ratio",
+"def": "Price ÷ earnings per share; how many years of profit you pay for",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Forward P/E",
+"def": "P/E using next year's expected earnings",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "CAPE / Shiller P/E",
+"def": "Price ÷ 10-year average inflation-adjusted earnings, which smooths out the cycle",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Earnings yield",
+"def": "Earnings ÷ price (the inverse of P/E), comparable to a bond yield",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Equity risk premium (ERP)",
+"def": "Extra return expected from stocks over \"safe\" bonds",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Enterprise value (EV)",
+"def": "Equity value plus net debt: the price of the whole business",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "EBITDA",
+"def": "Operating profit before depreciation and amortisation, a rough cash-profit proxy",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "EV/EBITDA",
+"def": "EV ÷ EBITDA, a valuation multiple that ignores how a firm is financed",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Free cash flow (FCF)",
+"def": "Operating cash flow minus capex: cash left for owners",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "DCF",
+"def": "Discounted cash flow: today's value of forecast future cash flows",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "WACC",
+"def": "Weighted average cost of capital: the blended cost of debt and equity, used as the DCF discount rate",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Discount rate",
+"def": "The rate used to turn future money into today's money; higher yields mean lower valuations",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Comps (comparables)",
+"def": "Valuing a firm off peers' multiples",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Multiple expansion / compression",
+"def": "Prices rising or falling faster than earnings, so the P/E moves",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Re-rating / de-rating",
+"def": "The market deciding a stock deserves a higher or lower multiple",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Earnings beat / miss",
+"def": "Results above or below analysts' consensus",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Consensus estimate",
+"def": "The average analyst forecast that results are judged against",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Guidance",
+"def": "A company's own forecast; \"raised\" or \"cut\" guidance often moves a stock more than the quarter itself",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Sell the news",
+"def": "A stock falls despite good results because the good news was already priced in",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Earnings season",
+"def": "The weeks when most companies report quarterly results",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Buyback",
+"def": "A company buying its own shares, which lifts EPS",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Dividend yield",
+"def": "Annual dividend ÷ share price",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Margins (gross/operating/net)",
+"def": "Profit as a share of revenue at each level of the income statement",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Capex",
+"def": "Capital expenditure: spending on long-lived assets such as data centres",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Hyperscaler",
+"def": "The giant cloud and data-centre operators: Amazon, Microsoft, Google, Meta, Oracle",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Magnificent Seven",
+"def": "Alphabet, Amazon, Apple, Meta, Microsoft, Nvidia and Tesla",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Concentration (risk)",
+"def": "A few stocks dominating an index, so their stumbles move everything",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "AI trade",
+"def": "Shorthand for stocks bet on AI demand: chips, cloud, power, data centres",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Circular financing / vendor financing",
+"def": "A supplier invests in or lends to its customers, who then buy its products",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "AI bubble",
+"def": "Fear that AI valuations and spending have outrun realistic returns",
+"cat": "Valuation and company analysis"
+},
+{
+"term": "Bond yield vs price",
+"def": "They move in opposite directions: when prices fall, yields rise",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Treasuries (bills / notes / bonds)",
+"def": "US government debt: bills ≤1 year, notes 2–10 years, bonds 20–30 years",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Coupon",
+"def": "The fixed interest a bond pays",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Duration",
+"def": "How sensitive a bond's price is to rate changes, roughly in years",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Treasury auction / tail",
+"def": "Government debt sales; a \"tail\" means it sold at a higher yield than expected, a sign of weak demand",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Credit spread",
+"def": "The extra yield over government bonds that investors demand for credit risk",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Investment grade (IG)",
+"def": "Bonds rated BBB-/Baa3 or higher",
+"cat": "Credit and fixed income"
+},
+{
+"term": "High yield / junk",
+"def": "Bonds rated below investment grade; higher risk, higher yield",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Credit rating",
+"def": "An agency's grade (S&P, Moody's, Fitch) of default risk",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Default",
+"def": "Failing to pay interest or principal on time",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Cockroach (credit)",
+"def": "The idea that one hidden credit blow-up means more are coming",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Private credit",
+"def": "Non-bank funds lending directly to companies",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Direct lending",
+"def": "The core of private credit: one lender negotiating a loan with one borrower",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Redemption caps / gating",
+"def": "Limits on how much investors can withdraw from a fund each period",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Bond vigilantes",
+"def": "Investors who dump government bonds to punish loose fiscal policy",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Gilts",
+"def": "UK government bonds",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Basis trade",
+"def": "Hedge funds buy cash Treasuries and sell futures, using lots of borrowed money to capture a tiny gap",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Repo",
+"def": "Short-term borrowing secured by bonds; the funding behind leveraged trades",
+"cat": "Credit and fixed income"
+},
+{
+"term": "Brent",
+"def": "North Sea crude price, the global oil benchmark",
+"cat": "Commodities and FX"
+},
+{
+"term": "WTI",
+"def": "US crude benchmark, priced at an inland hub",
+"cat": "Commodities and FX"
+},
+{
+"term": "OPEC+",
+"def": "OPEC plus allies such as Russia, coordinating oil output",
+"cat": "Commodities and FX"
+},
+{
+"term": "Voluntary cuts / unwinding",
+"def": "Extra output curbs by a subset of members, being returned to market",
+"cat": "Commodities and FX"
+},
+{
+"term": "Barrels per day (bpd)",
+"def": "The standard unit of oil output",
+"cat": "Commodities and FX"
+},
+{
+"term": "Spare capacity",
+"def": "Output a producer could add quickly if needed",
+"cat": "Commodities and FX"
+},
+{
+"term": "Strait of Hormuz / chokepoint",
+"def": "The Gulf shipping lane most Gulf oil exports pass through",
+"cat": "Commodities and FX"
+},
+{
+"term": "Contango",
+"def": "Futures priced above spot, so the curve slopes up; signals ample supply",
+"cat": "Commodities and FX"
+},
+{
+"term": "Backwardation",
+"def": "Futures priced below spot, so the curve slopes down; signals tight supply now",
+"cat": "Commodities and FX"
+},
+{
+"term": "Crack spread",
+"def": "Refined-product prices minus crude price: refiners' margin",
+"cat": "Commodities and FX"
+},
+{
+"term": "3-2-1 crack",
+"def": "3 barrels of crude → 2 of gasoline + 1 of distillate",
+"cat": "Commodities and FX"
+},
+{
+"term": "TTF",
+"def": "The Dutch virtual hub that sets Europe's gas price, in €/MWh",
+"cat": "Commodities and FX"
+},
+{
+"term": "Henry Hub",
+"def": "The US natural gas benchmark (Louisiana)",
+"cat": "Commodities and FX"
+},
+{
+"term": "LNG",
+"def": "Liquefied natural gas, shipped by tanker; links US, Qatari and European gas prices",
+"cat": "Commodities and FX"
+},
+{
+"term": "Safe haven",
+"def": "An asset bought in panics: gold, Treasuries, yen, Swiss franc",
+"cat": "Commodities and FX"
+},
+{
+"term": "Gold / debasement trade",
+"def": "Gold as a hedge against inflation, currency weakness and fiscal risk",
+"cat": "Commodities and FX"
+},
+{
+"term": "Gold–silver ratio",
+"def": "Ounces of silver needed to buy one ounce of gold",
+"cat": "Commodities and FX"
+},
+{
+"term": "Copper (Dr Copper)",
+"def": "An industrial metal read as a gauge of global growth",
+"cat": "Commodities and FX"
+},
+{
+"term": "DXY",
+"def": "The dollar index against six major currencies (euro-heavy)",
+"cat": "Commodities and FX"
+},
+{
+"term": "Carry trade",
+"def": "Borrowing in a low-rate currency (e.g. yen) to invest in higher-yielding assets",
+"cat": "Commodities and FX"
+},
+{
+"term": "Currency peg",
+"def": "A currency fixed to another, usually the dollar",
+"cat": "Commodities and FX"
+},
+{
+"term": "Strong / weak dollar",
+"def": "Dollar rising or falling against peers; a weak dollar lifts commodity prices in dollar terms",
+"cat": "Commodities and FX"
+},
+{
+"term": "IPO",
+"def": "A company's first sale of shares to the public",
+"cat": "IPOs and deals"
+},
+{
+"term": "Book building",
+"def": "Banks collect investor orders across a price range to set the IPO price",
+"cat": "IPOs and deals"
+},
+{
+"term": "Price band / range",
+"def": "The range within which IPO shares are offered",
+"cat": "IPOs and deals"
+},
+{
+"term": "Oversubscribed",
+"def": "Orders exceed shares on offer, e.g. \"covered 20 times\"",
+"cat": "IPOs and deals"
+},
+{
+"term": "Cornerstone / anchor investor",
+"def": "Big investors who commit before the IPO opens, which signals demand",
+"cat": "IPOs and deals"
+},
+{
+"term": "Free float",
+"def": "Shares actually available to trade (excluding insider and state holdings)",
+"cat": "IPOs and deals"
+},
+{
+"term": "Lock-up",
+"def": "A period (often 6–12 months) when insiders can't sell after an IPO",
+"cat": "IPOs and deals"
+},
+{
+"term": "Greenshoe",
+"def": "An option for underwriters to sell extra shares (usually 15%) to stabilise the price",
+"cat": "IPOs and deals"
+},
+{
+"term": "Debut pop / listing gains",
+"def": "The first-day jump over the IPO price",
+"cat": "IPOs and deals"
+},
+{
+"term": "Direct listing",
+"def": "Listing existing shares without raising new money through underwriters",
+"cat": "IPOs and deals"
+},
+{
+"term": "SPAC",
+"def": "A listed shell company that raises cash to merge with a private firm",
+"cat": "IPOs and deals"
+},
+{
+"term": "M&A",
+"def": "Mergers and acquisitions",
+"cat": "IPOs and deals"
+},
+{
+"term": "LBO",
+"def": "Leveraged buyout: buying a company mostly with borrowed money",
+"cat": "IPOs and deals"
+},
+{
+"term": "Take-private",
+"def": "Buying out a listed company's shareholders and delisting it",
+"cat": "IPOs and deals"
+},
+{
+"term": "IPO window / dry powder",
+"def": "Whether market conditions allow listings; uninvested PE/VC cash waiting for deals",
+"cat": "IPOs and deals"
+},
+{
+"term": "FPI / FII",
+"def": "Foreign portfolio (institutional) investors buying Indian listed securities",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "DII",
+"def": "Domestic institutional investors: Indian mutual funds, insurers, pension funds",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "SIP",
+"def": "Systematic investment plan: a fixed monthly investment into a mutual fund",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "Nifty 50 / Sensex",
+"def": "India's benchmark indices (NSE and BSE)",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "SEBI",
+"def": "India's securities regulator",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "F&O",
+"def": "Futures and options; in India, a huge retail derivatives market",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "Depository (NSDL/CDSL)",
+"def": "Holds shares electronically",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "RBI repo rate",
+"def": "The Reserve Bank of India's policy rate",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "Rupee record low",
+"def": "The INR at its weakest ever against the USD",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "Fiscal breakeven oil price",
+"def": "The oil price a Gulf state needs to balance its budget",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "Sukuk",
+"def": "Sharia-compliant bonds: returns come from an underlying asset or lease, not interest",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "Dirham peg",
+"def": "The UAE dirham fixed at 3.6725 per US dollar; the Saudi riyal at 3.75",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "Tadawul / ADX / DFM",
+"def": "The Saudi, Abu Dhabi and Dubai stock exchanges",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "Sovereign wealth fund",
+"def": "A state investment fund (PIF, ADIA, Mubadala, QIA)",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "Economic diversification / Vision 2030",
+"def": "Gulf plans to cut reliance on oil revenue",
+"cat": "Emerging markets: India and the Gulf"
+},
+{
+"term": "MSCI / FTSE EM inclusion",
+"def": "Index providers adding a market or stock, which forces passive inflows",
+"cat": "Emerging markets: India and the Gulf"
+}
+]

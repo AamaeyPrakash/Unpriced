@@ -1,0 +1,41 @@
+# Picks the Unpriced home page headline every morning and commits it.
+# Your host (Vercel, Netlify, Cloudflare Pages) rebuilds the site when the commit lands.
+# GitHub only runs scheduled jobs from the repository's default branch (main).
+name: Unpriced daily headline
+
+on:
+  schedule:
+    - cron: '0 2 * * *'   # 02:00 UTC = 6:00 AM in the UAE
+  workflow_dispatch: {}    # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unpriced-headline
+  cancel-in-progress: false
+
+jobs:
+  headline:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Unpriced
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pick today's headline
+        run: node scripts/pick-headline.mjs
+      - name: Commit it if it changed
+        run: |
+          if git diff --quiet -- content/headline.md; then
+            echo "Headline unchanged, nothing to commit."
+            exit 0
+          fi
+          git config user.name "unpriced-headline-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/headline.md
+          git commit -m "Daily headline for $(date -u +%F)"
+          git push
