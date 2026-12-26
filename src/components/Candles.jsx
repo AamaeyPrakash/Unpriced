@@ -4,10 +4,14 @@ import { useSize } from '../lib/ui.jsx'
 
 const fmt = n => n.toLocaleString('en-US')
 const day = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const longDay = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-// Daily candles, Oct 1 to Dec 18 2026. Nasdaq 100 by default; pass data and name for another index.
+// ndx.json gains a candle every weekday. Issue 1's figure stays at 1 October to 18 December.
+const issue1 = ndx.filter(r => r[0] <= '2026-12-18')
+
+// Daily candles. Issue 1's Nasdaq 100 chart by default; pass data and name for another index.
 // marks draws the October high and 15 December low lines used in issue 1.
-export default function Candles({ compact = false, fill = false, caption, data = ndx, name = 'Nasdaq 100', marks = true, legend = true }) {
+export default function Candles({ compact = false, fill = false, caption, data = issue1, name = 'Nasdaq 100', marks = true, legend = true }) {
   const box = useRef()
   const { w, h: bh } = useSize(box)
   const [hi, setHi] = useState(null)
@@ -50,7 +54,7 @@ export default function Candles({ compact = false, fill = false, caption, data =
         }}
         onBlur={() => setHi(null)} onMouseMove={move} onMouseLeave={() => setHi(null)} onTouchStart={move} onTouchMove={move}>
         {w > 0 && (
-          <svg width={w} height={h} style={fill ? { position: 'absolute', inset: 0 } : undefined} role="img" aria-label={name + ' daily candles, 1 October to 18 December 2026'}>
+          <svg width={w} height={h} style={fill ? { position: 'absolute', inset: 0 } : undefined} role="img" aria-label={name + ' daily candles, ' + longDay(data[0][0]) + ' to ' + longDay(data.at(-1)[0])}>
             {!compact && ticks.map(t => (
               <g key={t}>
                 <line x1={pad.l} x2={w - pad.r} y1={y(t)} y2={y(t)} className="s-line" />

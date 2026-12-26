@@ -11,11 +11,12 @@ import spx from '../data/spx.json'
 const longDate = d => (d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '')
 const fmt = n => n.toLocaleString('en-US', { maximumFractionDigits: 0 })
 
-// Change on the week: last close against the last close at least 7 days earlier
+// Change on the week: last close against the last close before that week's Monday
 function weekChange(data) {
   const last = data.at(-1)
-  const cut = new Date(new Date(last[0] + 'T12:00:00Z').getTime() - 7 * 864e5).toISOString().slice(0, 10)
-  const prev = [...data].reverse().find(r => r[0] <= cut) || data[0]
+  const d = new Date(last[0] + 'T12:00:00Z')
+  const monday = new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10)
+  const prev = [...data].reverse().find(r => r[0] < monday) || data[0]
   return (last[4] / prev[4] - 1) * 100
 }
 

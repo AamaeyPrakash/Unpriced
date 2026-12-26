@@ -29,6 +29,8 @@ Each issue is one Markdown file in `content/issues/`, named by number and date, 
 
 The home page headline lives in `content/headline.md`. A small job in `.github/workflows/` picks it each morning using the rules in `content/headline-rules.mjs`. Adding `pinned: yes` to that file keeps a headline I wrote myself in place.
 
+The Nasdaq 100 and S&P 500 charts on the home page update on their own every weekday after New York closes. Another small job adds the day's candle to `src/data/ndx.json` and `src/data/spx.json`.
+
 ## Disclaimer
 
 Unpriced is for education and discussion only. Nothing here is investment advice or a recommendation to buy or sell anything.
