@@ -1,10 +1,12 @@
 // Weekday market candles: adds each finished trading day's open, high, low and close for the
 // Nasdaq 100 and S&P 500 to src/data/ndx.json and src/data/spx.json, which the home page charts read.
-// Prices come from Yahoo Finance's public daily chart data (no key needed). It looks back a month,
-// so a missed run or a long weekend is filled in by the next run. Days already saved are never rewritten.
+// Prices come from free public quote pages with no key: Yahoo Finance and Nasdaq (a month of days each)
+// and CNBC (the latest day). A day is added only if every source that has it agrees on the close.
+// Looking back a month means a missed run or a long weekend is filled in by the next run.
+// Days already saved are never rewritten.
 // Run: node scripts/update-markets.mjs              (writes the files)
 //      node scripts/update-markets.mjs --dry-run    (prints what it would add, writes nothing)
-//      node scripts/update-markets.mjs --from dir/  (reads saved responses dir/ndx.json and dir/spx.json instead of fetching)
+//      node scripts/update-markets.mjs --from dir/  (reads saved Yahoo responses dir/ndx.json and dir/spx.json instead of fetching)
 //      add --now 2026-12-28T22:00:00Z to pretend it is another time
 import fs from 'node:fs'
 import path from 'node:path'
@@ -18,29 +20,84 @@ const nowArg = args.includes('--now') ? args[args.indexOf('--now') + 1] : null
 const now = nowArg ? new Date(nowArg) : new Date()
 
 const INDEXES = [
-  { key: 'ndx', name: 'Nasdaq 100', symbol: '^NDX', file: 'src/data/ndx.json', decimals: 0 },
-  { key: 'spx', name: 'S&P 500', symbol: '^GSPC', file: 'src/data/spx.json', decimals: 2 },
+  { key: 'ndx', name: 'Nasdaq 100', yahoo: '^NDX', nasdaq: 'NDX', cnbc: '.NDX', file: 'src/data/ndx.json', decimals: 0 },
+  { key: 'spx', name: 'S&P 500', yahoo: '^GSPC', nasdaq: 'SPX', cnbc: '.SPX', file: 'src/data/spx.json', decimals: 2 },
 ]
-const HOSTS = ['query1.finance.yahoo.com', 'query2.finance.yahoo.com']
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
+const num = v => typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/[$,\s]/g, ''))
 
-async function fetchChart(symbol) {
+async function get(url, headers = {}, type = 'json') {
+  const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json, text/plain, */*', ...headers }, signal: AbortSignal.timeout(20000) })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return type === 'json' ? res.json() : res.text()
+}
+
+async function tries(label, fn, n = 3) {
   let last
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const host = HOSTS[attempt % HOSTS.length]
-    const url = `https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?range=1mo&interval=1d&includePrePost=false`
-    try {
-      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', Accept: 'application/json' } })
-      if (!res.ok) throw new Error(`HTTP ${res.status} from ${host}`)
-      return await res.json()
-    } catch (e) {
-      last = e
-      console.log(`  ${symbol}: try ${attempt + 1} failed (${e.message})`)
-      await sleep(5000 * (attempt + 1))
-    }
+  for (let i = 0; i < n; i++) {
+    try { return await fn() } catch (e) { last = e; console.log(`  ${label}: try ${i + 1} failed (${e.message})`); await sleep(4000 * (i + 1)) }
   }
   throw last
 }
+
+// Yahoo Finance daily chart. Asks for a session cookie and crumb first, which Yahoo wants from servers.
+let yahooAuth
+async function yahooSession() {
+  if (yahooAuth !== undefined) return yahooAuth
+  yahooAuth = null
+  try {
+    const res = await fetch('https://fc.yahoo.com/', { headers: { 'User-Agent': UA }, redirect: 'manual', signal: AbortSignal.timeout(20000) })
+    const cookie = (res.headers.getSetCookie?.() || []).map(c => c.split(';')[0]).join('; ')
+    if (cookie) {
+      const crumb = await get('https://query2.finance.yahoo.com/v1/test/getcrumb', { Cookie: cookie }, 'text')
+      if (crumb && !crumb.includes('<')) yahooAuth = { cookie, crumb: crumb.trim() }
+    }
+  } catch (e) { console.log(`  Yahoo session: ${e.message}`) }
+  return yahooAuth
+}
+async function fromYahoo(ix) {
+  const auth = await yahooSession()
+  const json = await tries('Yahoo', () => {
+    const host = Math.random() < 0.5 ? 'query1' : 'query2'
+    const q = `range=1mo&interval=1d&includePrePost=false${auth ? '&crumb=' + encodeURIComponent(auth.crumb) : ''}`
+    return get(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ix.yahoo)}?${q}`, auth ? { Cookie: auth.cookie } : {})
+  })
+  return barsFromChart(json, ix.decimals)
+}
+
+// Nasdaq's own historical prices for its indexes and the S&P 500
+async function fromNasdaq(ix) {
+  const from = new Date(now.getTime() - 35 * 864e5).toISOString().slice(0, 10)
+  const json = await tries('Nasdaq', () => get(`https://api.nasdaq.com/api/quote/${ix.nasdaq}/historical?assetclass=index&fromdate=${from}&limit=40`,
+    { Origin: 'https://www.nasdaq.com', Referer: 'https://www.nasdaq.com/' }))
+  const rows = json?.data?.tradesTable?.rows
+  if (!Array.isArray(rows)) throw new Error('no price table in the response')
+  const today = dayIn(now.getTime() / 1000, 'America/New_York')
+  const nyHour = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now)
+  return rows.map(r => {
+    const [m, d, y] = String(r.date).split('/')
+    return [`${y}-${m}-${d}`, num(r.open), num(r.high), num(r.low), num(r.close)]
+  }).filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && r.slice(1).every(v => v > 0) && (r[0] < today || nyHour >= 17))
+    .sort((a, b) => a[0] < b[0] ? -1 : 1)
+}
+
+// CNBC's quote for the latest session only, used as a check and a fallback
+async function fromCnbc(ix) {
+  const json = await tries('CNBC', () => get(`https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=${encodeURIComponent(ix.cnbc)}&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1`))
+  const q = json?.FormattedQuoteResult?.FormattedQuote?.[0]
+  if (!q) throw new Error('no quote in the response')
+  const time = q.last_time || q.last_time_msec && new Date(+q.last_time_msec).toISOString()
+  if (!time) throw new Error('quote has no time')
+  const d = dayIn(Date.parse(time) / 1000, 'America/New_York')
+  const nyHour = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now)
+  const today = dayIn(now.getTime() / 1000, 'America/New_York')
+  if (d === today && nyHour < 17) return []
+  const row = [d, num(q.open), num(q.high), num(q.low), num(q.last)]
+  return row.slice(1).every(v => v > 0) ? [row] : []
+}
+
+const SOURCES = [['Yahoo', fromYahoo], ['Nasdaq', fromNasdaq], ['CNBC', fromCnbc]]
 
 // The day a bar belongs to, in the exchange's own time zone (New York)
 const dayIn = (ts, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts * 1000))
@@ -77,33 +134,53 @@ function check(row, prev) {
   return null
 }
 
-let changed = 0
+const round = (v, dp) => Math.round(v * 10 ** dp) / 10 ** dp
+let changed = 0, failed = 0
 for (const ix of INDEXES) {
   const file = path.join(root, ix.file)
   const data = JSON.parse(fs.readFileSync(file, 'utf8'))
-  const lastDay = data.at(-1)[0]
-  const json = fromDir ? JSON.parse(fs.readFileSync(path.join(fromDir, ix.key + '.json'), 'utf8')) : await fetchChart(ix.symbol)
-  const bars = barsFromChart(json, ix.decimals)
-  console.log(`${ix.name}: saved up to ${lastDay}; source has ${bars.length} finished days, latest ${bars.at(-1)?.[0] ?? 'none'}`)
+  const lastSaved = data.at(-1)
+  console.log(`${ix.name}: saved up to ${lastSaved[0]}`)
 
-  // Days already saved: compare closes as a running check on the source
-  for (const b of bars) {
-    const saved = data.find(r => r[0] === b[0])
-    if (saved && Math.abs(saved[4] / b[4] - 1) > 0.0005) console.log(`  warning: ${b[0]} close saved as ${saved[4]}, source now says ${b[4]}`)
+  // Gather each source's finished days
+  const got = {}
+  if (fromDir) got.Saved = barsFromChart(JSON.parse(fs.readFileSync(path.join(fromDir, ix.key + '.json'), 'utf8')), 4)
+  else for (const [label, fn] of SOURCES) {
+    try {
+      got[label] = (await fn(ix)).map(r => [r[0], ...r.slice(1).map(v => round(v, 4))])
+      console.log(`  ${label}: ${got[label].length} days, latest ${got[label].at(-1)?.[0] ?? 'none'}`)
+    } catch (e) { console.log(`  ${label}: not available (${e.message})`) }
+  }
+  const labels = Object.keys(got)
+  if (!labels.length) { console.log('  no source answered, trying again on the next run'); failed++; continue }
+
+  // Running check on the last saved day
+  for (const l of labels) {
+    const b = got[l].find(r => r[0] === lastSaved[0])
+    if (b) console.log(`  ${l} close for ${b[0]}: ${b[4]} (saved ${lastSaved[4]})${Math.abs(lastSaved[4] / b[4] - 1) > 0.0005 ? ' MISMATCH' : ''}`)
   }
 
-  const fresh = bars.filter(b => b[0] > lastDay)
-  for (const b of fresh) {
-    const problem = check(b, data.at(-1))
-    if (problem) {
-      console.log(`  skipped ${b[0]}: ${problem} (${b.slice(1).join(', ')})`)
+  const days = [...new Set(labels.flatMap(l => got[l].map(r => r[0])))].filter(d => d > lastSaved[0]).sort()
+  for (const d of days) {
+    const seen = labels.map(l => [l, got[l].find(r => r[0] === d)]).filter(([, r]) => r)
+    const [first, row] = seen[0]
+    const differs = seen.filter(([, r]) => Math.abs(r[4] / row[4] - 1) > 0.001)
+    if (differs.length) {
+      console.log(`  skipped ${d}: sources disagree on the close (${seen.map(([l, r]) => l + ' ' + r[4]).join(', ')})`)
       break
     }
-    data.push(b)
+    const bar = [d, ...row.slice(1).map(v => round(v, ix.decimals))]
+    const problem = check(bar, data.at(-1))
+    if (problem) {
+      console.log(`  skipped ${d}: ${problem} (${bar.slice(1).join(', ')})`)
+      break
+    }
+    data.push(bar)
     changed++
-    console.log(`  added ${b[0]}: open ${b[1]}, high ${b[2]}, low ${b[3]}, close ${b[4]}`)
+    console.log(`  added ${d} from ${first}${seen.length > 1 ? ', close confirmed by ' + seen.slice(1).map(([l]) => l).join(' and ') : ', no second source for this day'}: open ${bar[1]}, high ${bar[2]}, low ${bar[3]}, close ${bar[4]}`)
   }
-  if (!fresh.length) console.log('  nothing new (weekend, US market holiday, or already up to date)')
-  if (fresh.length && !dry) fs.writeFileSync(file, JSON.stringify(data))
+  if (!days.length) console.log('  nothing new (weekend, US market holiday, or already up to date)')
+  if (data.at(-1) !== lastSaved && !dry) fs.writeFileSync(file, JSON.stringify(data))
 }
 console.log(dry ? `Dry run: ${changed} new candles, nothing written.` : `${changed} new candles written.`)
+if (failed === INDEXES.length) process.exit(1)
