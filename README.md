@@ -25,7 +25,7 @@ There are light and dark themes, and every page works on phones as well as lapto
 
 ## How a new issue goes up
 
-Each issue is one Markdown file in `content/issues/`, named by number and date, for example `002-2026-12-27.md`. Its charts go in `public/img/`. Once the file is pushed to `main`, the site rebuilds and the issue appears on the home page and in the archive.
+Each issue is one Markdown file in `content/issues/`, named by number and date, for example `002-2026-12-27.md`. Its charts go in `public/img/`. A chart can also have a `.webp` copy with the same name, which is about a quarter of the size; the site uses it where the browser can and falls back to the `.png`. If a chart changes, remake both. Once the file is pushed to `main`, the site rebuilds and the issue appears on the home page and in the archive.
 
 The home page headline lives in `content/headline.md`. A small job in `.github/workflows/` picks it each morning using the rules in `content/headline-rules.mjs`. Adding `pinned: yes` to that file keeps a headline I wrote myself in place.
 

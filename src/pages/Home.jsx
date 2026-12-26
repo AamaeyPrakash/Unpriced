@@ -4,7 +4,6 @@ import Candles from '../components/Candles.jsx'
 import Subscribe from '../components/Subscribe.jsx'
 import { issues } from '../data/issues.js'
 import { headline } from '../data/headline.js'
-import { readingMinutes } from './Issue.jsx'
 import ndx from '../data/ndx.json'
 import spx from '../data/spx.json'
 
@@ -54,7 +53,7 @@ function IssueRow({ issue, first }) {
         <ul className="brief">{issue.brief.map((t, i) => <li key={i}>{t}</li>)}</ul>
         <div className="row">
           <a className="btn" href={'#' + issue.id}>Read the full issue <Icon n="arrow" s={16} /></a>
-          <span className="mute row" style={{ gap: 6, fontSize: 14 }}><Icon n="clock" s={15} />{readingMinutes(issue)} min read</span>
+          <span className="mute row" style={{ gap: 6, fontSize: 14 }}><Icon n="clock" s={15} />{issue.minutes} min read</span>
         </div>
       </div>
     </article>

@@ -1,5 +1,9 @@
-import { useEffect, useRef, useState, createContext, useContext } from 'react'
-import { termRe, lookup } from './glossary.js'
+import { useCallback, useEffect, useRef, useState, createContext, useContext } from 'react'
+
+// The glossary is only needed on issue pages, so it loads with them (see pages/IssueRoute.jsx)
+// and hands its term finder over here.
+let matcher = null
+export const setTermMatcher = m => { matcher = m }
 
 const paths = {
   home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
@@ -57,7 +61,7 @@ export function Rich({ text, terms = true, k = '' }) {
   let last = 0, m, n = 0
   const push = (s, wrap) => {
     if (!s) return
-    const nodes = terms && seen ? withTerms(s, open, seen, () => n++, k + ':' + n) : [s]
+    const nodes = terms && seen && matcher ? withTerms(s, open, seen, () => n++, k + ':' + n) : [s]
     parts.push(wrap ? wrap(nodes, n++) : nodes)
   }
   while ((m = re.exec(text))) {
@@ -73,6 +77,7 @@ export function Rich({ text, terms = true, k = '' }) {
 function withTerms(s, open, seen, key, owner) {
   const out = []
   let last = 0, m
+  const { termRe, lookup } = matcher
   termRe.lastIndex = 0
   while ((m = termRe.exec(s))) {
     const g = lookup(m[0])
@@ -117,7 +122,7 @@ export function tone(v) {
 export function useToast() {
   const [msg, setMsg] = useState(null)
   const t = useRef()
-  const show = m => { setMsg(m); clearTimeout(t.current); t.current = setTimeout(() => setMsg(null), 2200) }
+  const show = useCallback(m => { setMsg(m); clearTimeout(t.current); t.current = setTimeout(() => setMsg(null), 2200) }, [])
   const node = msg ? <div className="toast glass" role="status">{msg}</div> : null
   return [node, show]
 }

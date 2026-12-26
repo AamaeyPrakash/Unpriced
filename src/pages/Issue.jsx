@@ -4,6 +4,14 @@ import { CallsTable, MarketsTable, SimpleTable, ValuationRange, findValuation } 
 import Candles from '../components/Candles.jsx'
 import { pickVoice } from '../lib/voice.js'
 import { author, calls } from '../data/issues.js'
+import webp from 'virtual:webp'
+
+// A chart with a .webp copy (same pixels, about a quarter of the size) uses it where the browser can
+const Img = ({ src, ...rest }) => {
+  const w = /^img\/(.+)\.png$/.exec(src)
+  const img = <img src={src} {...rest} />
+  return w && webp.has(w[1] + '.webp') ? <picture><source srcSet={'img/' + w[1] + '.webp'} type="image/webp" />{img}</picture> : img
+}
 
 export function readingMinutes(issue) {
   const words = [issue.call, ...issue.blocks.flatMap(b => [b.text || '', ...(b.items || [])])].join(' ').split(/\s+/).length
@@ -118,7 +126,7 @@ export default function Issue({ issue, openTerm, toast, go }) {
       case 'candles': return <figure key={i}><div className="glass chart-box"><Candles /></div><figcaption>{b.caption}</figcaption></figure>
       case 'figure': return (
         <figure key={i}>
-          <div className="glass"><button type="button" className="zoom" onClick={() => setZoom(b)} aria-label={'Enlarge: ' + b.alt}><img src={b.src} alt={b.alt} width={b.w} height={b.h} loading="lazy" decoding="async" /></button></div>
+          <div className="glass"><button type="button" className="zoom" onClick={() => setZoom(b)} aria-label={'Enlarge: ' + b.alt}><Img src={b.src} alt={b.alt} width={b.w} height={b.h} loading="lazy" decoding="async" /></button></div>
           <figcaption>{b.caption}</figcaption>
         </figure>
       )
@@ -202,7 +210,7 @@ export default function Issue({ issue, openTerm, toast, go }) {
         <div className="lightbox" onClick={() => setZoom(null)} role="dialog" aria-modal="true" aria-label={zoom.alt}
           onKeyDown={e => e.key === 'Escape' && setZoom(null)}>
           <button type="button" className="icon-btn lb-close" aria-label="Close" autoFocus onClick={() => setZoom(null)}><Icon n="x" /></button>
-          <img src={zoom.src} alt={zoom.alt} />
+          <Img src={zoom.src} alt={zoom.alt} />
         </div>
       )}
     </div>

@@ -1,14 +1,42 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Icon, Logo, useToast } from './lib/ui.jsx'
-import { issues, author } from './data/issues.js'
+import { issues, author, loadIssue } from './data/issues.js'
 import { voiceList, savedVoice, saveVoice, onVoices } from './lib/voice.js'
 import Home from './pages/Home.jsx'
-import Issue from './pages/Issue.jsx'
 import Archive from './pages/Archive.jsx'
 import About from './pages/About.jsx'
 const Valuations = lazy(() => import('./pages/Valuations.jsx'))
 const Lab = lazy(() => import('./pages/Lab.jsx'))
 const Glossary = lazy(() => import('./pages/Glossary.jsx'))
+const loadIssuePage = () => import('./pages/IssueRoute.jsx')
+const Issue = lazy(loadIssuePage)
+
+// Someone arriving on a link to an issue: start fetching it straight away.
+// Everyone else: fetch the issue page and the latest issue once the first screen has drawn,
+// so opening it later is instant.
+const issueHash = /^#issue-/.test(location.hash)
+const warm = () => { loadIssuePage(); const id = location.hash.slice(1); loadIssue(issues.find(i => i.id === id) || issues[0]) }
+if (issueHash) warm()
+else if (issues.length) addEventListener('load', () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(warm), { once: true })
+
+// After a new version goes live, a page left open can ask for files that no longer exist.
+// Reload once to get the new version instead of showing a blank page.
+class Reload extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch() {
+    try {
+      // At most once a minute, so a page that keeps failing can't keep reloading
+      if (Date.now() - (+sessionStorage.getItem('unp-reloaded') || 0) < 60000) return
+      sessionStorage.setItem('unp-reloaded', Date.now())
+      location.reload()
+    } catch { /* storage may be blocked */ }
+  }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return <div className="page wrap"><div className="empty glass" style={{ marginTop: 40 }}><h1 className="h2" style={{ marginBottom: 10 }}>This page didn’t load</h1><p style={{ margin: '0 0 16px' }}>Check your connection and try again.</p><button className="btn" onClick={() => location.reload()}>Reload</button></div></div>
+  }
+}
 
 const routes = [
   { id: '', name: 'Home', icon: 'home' },
@@ -173,7 +201,7 @@ export default function App() {
         </header>
       </div>
 
-      <main id="main" tabIndex="-1" style={{ outline: 0 }}><Suspense fallback={<div className="wrap"><p className="mute" style={{ marginTop: 40 }}>Loading…</p></div>}>{view}</Suspense></main>
+      <main id="main" tabIndex="-1" style={{ outline: 0 }}><Reload key={route}><Suspense fallback={<div className="wrap"><p className="mute" style={{ marginTop: 40 }}>Loading…</p></div>}>{view}</Suspense></Reload></main>
 
       <footer className="wrap">
         <div className="cols">

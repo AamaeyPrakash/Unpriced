@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { issues } from '../data/issues.js'
 import { Icon } from '../lib/ui.jsx'
-import { readingMinutes } from './Issue.jsx'
 
 export default function Archive() {
   const [tag, setTag] = useState('All')
@@ -24,7 +23,7 @@ export default function Archive() {
               <h2 className="t">{i.title}</h2>
               <span className="row" style={{ gap: 6 }}>{i.tags.map(t => <span key={t} className="pill">{t}</span>)}</span>
             </div>
-            <span className="mute row" style={{ gap: 6, fontSize: 14 }}><Icon n="clock" s={15} />{readingMinutes(i)} min</span>
+            <span className="mute row" style={{ gap: 6, fontSize: 14 }}><Icon n="clock" s={15} />{i.minutes} min</span>
           </a>
         ))}
       </div>
