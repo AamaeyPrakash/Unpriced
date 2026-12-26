@@ -1,7 +1,7 @@
 // Weekday market candles: adds each finished trading day's open, high, low and close for the
 // Nasdaq 100 and S&P 500 to src/data/ndx.json and src/data/spx.json, which the home page charts read.
-// Prices come from free public quote pages with no key: Yahoo Finance and Nasdaq (a month of days each)
-// and CNBC (the latest day). A day is added only if every source that has it agrees on the close.
+// Prices come from free public quote pages with no key: Yahoo Finance, Nasdaq and Cboe, a month of days each.
+// A day is added only if every source that has it agrees on the close.
 // Looking back a month means a missed run or a long weekend is filled in by the next run.
 // Days already saved are never rewritten.
 // Run: node scripts/update-markets.mjs              (writes the files)
@@ -20,8 +20,8 @@ const nowArg = args.includes('--now') ? args[args.indexOf('--now') + 1] : null
 const now = nowArg ? new Date(nowArg) : new Date()
 
 const INDEXES = [
-  { key: 'ndx', name: 'Nasdaq 100', yahoo: '^NDX', nasdaq: 'NDX', cnbc: '.NDX', file: 'src/data/ndx.json', decimals: 0 },
-  { key: 'spx', name: 'S&P 500', yahoo: '^GSPC', nasdaq: 'SPX', cnbc: '.SPX', file: 'src/data/spx.json', decimals: 2 },
+  { key: 'ndx', name: 'Nasdaq 100', yahoo: '^NDX', nasdaq: 'NDX', file: 'src/data/ndx.json', decimals: 0 },
+  { key: 'spx', name: 'S&P 500', yahoo: '^GSPC', nasdaq: 'SPX', file: 'src/data/spx.json', decimals: 2 },
 ]
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -82,22 +82,21 @@ async function fromNasdaq(ix) {
     .sort((a, b) => a[0] < b[0] ? -1 : 1)
 }
 
-// CNBC's quote for the latest session only, used as a check and a fallback
-async function fromCnbc(ix) {
-  const json = await tries('CNBC', () => get(`https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=${encodeURIComponent(ix.cnbc)}&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1`))
-  const q = json?.FormattedQuoteResult?.FormattedQuote?.[0]
-  if (!q) throw new Error('no quote in the response')
-  const time = q.last_time || q.last_time_msec && new Date(+q.last_time_msec).toISOString()
-  if (!time) throw new Error('quote has no time')
-  const d = dayIn(Date.parse(time) / 1000, 'America/New_York')
-  const nyHour = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now)
+// Cboe's free delayed daily history for the index
+async function fromCboe(ix) {
+  const json = await tries('Cboe', () => get(`https://cdn.cboe.com/api/global/delayed_quotes/charts/historical/_${ix.nasdaq}.json`))
+  const rows = Array.isArray(json?.data) ? json.data : null
+  if (!rows) throw new Error('no price list in the response (keys: ' + Object.keys(json || {}).join(', ') + ')')
   const today = dayIn(now.getTime() / 1000, 'America/New_York')
-  if (d === today && nyHour < 17) return []
-  const row = [d, num(q.open), num(q.high), num(q.low), num(q.last)]
-  return row.slice(1).every(v => v > 0) ? [row] : []
+  const nyHour = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now)
+  const out = rows.map(r => [String(r.date).slice(0, 10), num(r.open), num(r.high), num(r.low), num(r.close)])
+    .filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && r.slice(1).every(v => v > 0) && (r[0] < today || nyHour >= 17))
+    .sort((x, y) => x[0] < y[0] ? -1 : 1)
+  if (!out.length && rows.length) throw new Error('could not read the rows (first row keys: ' + Object.keys(rows[0]).join(', ') + ')')
+  return out.slice(-30)
 }
 
-const SOURCES = [['Yahoo', fromYahoo], ['Nasdaq', fromNasdaq], ['CNBC', fromCnbc]]
+const SOURCES = [['Yahoo', fromYahoo], ['Nasdaq', fromNasdaq], ['Cboe', fromCboe]]
 
 // The day a bar belongs to, in the exchange's own time zone (New York)
 const dayIn = (ts, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts * 1000))
