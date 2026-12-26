@@ -1,7 +1,8 @@
 // Weekday market candles: adds each finished trading day's open, high, low and close for the
 // Nasdaq 100 and S&P 500 to src/data/ndx.json and src/data/spx.json, which the home page charts read.
-// Prices come from free public quote pages with no key: Yahoo Finance, Nasdaq, Cboe and Stooq,
-// a month of days each.
+// Prices come from free public quote pages with no key: Yahoo Finance, Nasdaq and Cboe,
+// a month of days each. These sites don't always answer GitHub's servers, so the job runs again
+// through the night and the first run that gets an answer fills in every missing day.
 // A day is added only if every source that has it agrees on the close.
 // Looking back a month means a missed run or a long weekend is filled in by the next run.
 // Days already saved are never rewritten.
@@ -22,23 +23,23 @@ const nowArg = args.includes('--now') ? args[args.indexOf('--now') + 1] : null
 const now = nowArg ? new Date(nowArg) : new Date()
 
 const INDEXES = [
-  { key: 'ndx', name: 'Nasdaq 100', yahoo: '^NDX', nasdaq: 'NDX', stooq: '^ndx', file: 'src/data/ndx.json', decimals: 0 },
-  { key: 'spx', name: 'S&P 500', yahoo: '^GSPC', nasdaq: 'SPX', stooq: '^spx', file: 'src/data/spx.json', decimals: 2 },
+  { key: 'ndx', name: 'Nasdaq 100', yahoo: '^NDX', nasdaq: 'NDX', file: 'src/data/ndx.json', decimals: 0 },
+  { key: 'spx', name: 'S&P 500', yahoo: '^GSPC', nasdaq: 'SPX', file: 'src/data/spx.json', decimals: 2 },
 ]
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const num = v => typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/[$,\s]/g, ''))
 
 // Node's own fetch first; if a site turns it away, the same request through curl
-async function get(url, headers = {}, type = 'json') {
+async function get(url, headers = {}, type = 'json', wait = 25) {
   const h = { 'User-Agent': UA, Accept: 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', ...headers }
   let body
   try {
-    const res = await fetch(url, { headers: h, signal: AbortSignal.timeout(25000) })
+    const res = await fetch(url, { headers: h, signal: AbortSignal.timeout(wait * 1000) })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     body = await res.text()
   } catch (e) {
-    const argv = ['-sS', '--compressed', '--max-time', '25', '-w', '\n%{http_code}', ...Object.entries(h).flatMap(([k, v]) => ['-H', `${k}: ${v}`]), url]
+    const argv = ['-sSL', '--compressed', '--max-time', String(wait), '-w', '\n%{http_code}', ...Object.entries(h).flatMap(([k, v]) => ['-H', `${k}: ${v}`]), url]
     const out = await new Promise(resolve => execFile('curl', argv, { maxBuffer: 1 << 24 }, (err, stdout) => resolve(err ? null : stdout)))
     const code = out && out.slice(out.lastIndexOf('\n') + 1)
     if (!out || code !== '200') throw new Error(`${e.message}; curl ${code || 'failed'}`)
@@ -88,7 +89,7 @@ async function fromYahoo(ix) {
 async function fromNasdaq(ix) {
   const from = new Date(now.getTime() - 35 * 864e5).toISOString().slice(0, 10)
   const json = await tries('Nasdaq', () => get(`https://api.nasdaq.com/api/quote/${ix.nasdaq}/historical?assetclass=index&fromdate=${from}&limit=40`,
-    { Origin: 'https://www.nasdaq.com', Referer: 'https://www.nasdaq.com/' }))
+    { Origin: 'https://www.nasdaq.com', Referer: 'https://www.nasdaq.com/' }, 'json', 40))
   const rows = json?.data?.tradesTable?.rows
   if (!Array.isArray(rows)) throw new Error('no price table in the response')
   const today = dayIn(now.getTime() / 1000, 'America/New_York')
@@ -114,18 +115,7 @@ async function fromCboe(ix) {
   return out.slice(-30)
 }
 
-// Stooq's free daily price file
-async function fromStooq(ix) {
-  const text = await tries('Stooq', () => get(`https://stooq.com/q/d/l/?s=${encodeURIComponent(ix.stooq)}&i=d&d1=${new Date(now.getTime() - 35 * 864e5).toISOString().slice(0, 10).replace(/-/g, '')}`, {}, 'text'))
-  const lines = text.trim().split(/\r?\n/)
-  if (!/^Date,Open,High,Low,Close/i.test(lines[0] || '')) throw new Error('not a price file: ' + (lines[0] || '').slice(0, 60))
-  const today = dayIn(now.getTime() / 1000, 'America/New_York')
-  const nyHour = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now)
-  return lines.slice(1).map(l => l.split(',')).map(c => [c[0], num(c[1]), num(c[2]), num(c[3]), num(c[4])])
-    .filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && r.slice(1).every(v => v > 0) && (r[0] < today || nyHour >= 17))
-}
-
-const SOURCES = [['Yahoo', fromYahoo], ['Nasdaq', fromNasdaq], ['Cboe', fromCboe], ['Stooq', fromStooq]]
+const SOURCES = [['Yahoo', fromYahoo], ['Nasdaq', fromNasdaq], ['Cboe', fromCboe]]
 
 // The day a bar belongs to, in the exchange's own time zone (New York)
 const dayIn = (ts, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts * 1000))
@@ -160,6 +150,17 @@ function check(row, prev) {
   if (h < Math.max(o, c) - 1e-6 || l > Math.min(o, c) + 1e-6) return 'high or low sits inside the open-close range'
   if (prev && Math.abs(c / prev[4] - 1) > 0.15) return `close moved more than 15% from ${prev[0]}`
   return null
+}
+
+// Skip the fetch when both charts already have the latest finished weekday
+const nyToday = dayIn(now.getTime() / 1000, 'America/New_York')
+const nyHourNow = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now)
+let expect = Date.parse(nyToday + 'T12:00:00Z') - (nyHourNow >= 17 ? 0 : 864e5)
+while ([0, 6].includes(new Date(expect).getUTCDay())) expect -= 864e5
+const expectDay = new Date(expect).toISOString().slice(0, 10)
+if (!fromDir && INDEXES.every(ix => JSON.parse(fs.readFileSync(path.join(root, ix.file), 'utf8')).at(-1)[0] >= expectDay)) {
+  console.log(`Both charts already run to ${expectDay}, the latest finished weekday. Nothing to fetch.`)
+  process.exit(0)
 }
 
 const round = (v, dp) => Math.round(v * 10 ** dp) / 10 ** dp
