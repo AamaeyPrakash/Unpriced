@@ -5,6 +5,7 @@ name: Unpriced market candles
 on:
   schedule:
     - cron: '0 22 * * 1-5'   # 22:00 UTC Mon-Fri: an hour after the New York close in winter, two in summer (3:30 AM IST, 2 AM UAE)
+    - cron: '30 3,7 * * 2-6'  # two later tries in case the price sites didn't answer the first time
   workflow_dispatch: {}      # adds a "Run workflow" button in the Actions tab
 
 permissions:

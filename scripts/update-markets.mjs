@@ -1,6 +1,7 @@
 // Weekday market candles: adds each finished trading day's open, high, low and close for the
 // Nasdaq 100 and S&P 500 to src/data/ndx.json and src/data/spx.json, which the home page charts read.
-// Prices come from free public quote pages with no key: Yahoo Finance, Nasdaq and Cboe, a month of days each.
+// Prices come from free public quote pages with no key: Yahoo Finance, Nasdaq, Cboe and Stooq,
+// a month of days each.
 // A day is added only if every source that has it agrees on the close.
 // Looking back a month means a missed run or a long weekend is filled in by the next run.
 // Days already saved are never rewritten.
@@ -11,6 +12,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { execFile } from 'node:child_process'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
@@ -20,23 +22,35 @@ const nowArg = args.includes('--now') ? args[args.indexOf('--now') + 1] : null
 const now = nowArg ? new Date(nowArg) : new Date()
 
 const INDEXES = [
-  { key: 'ndx', name: 'Nasdaq 100', yahoo: '^NDX', nasdaq: 'NDX', file: 'src/data/ndx.json', decimals: 0 },
-  { key: 'spx', name: 'S&P 500', yahoo: '^GSPC', nasdaq: 'SPX', file: 'src/data/spx.json', decimals: 2 },
+  { key: 'ndx', name: 'Nasdaq 100', yahoo: '^NDX', nasdaq: 'NDX', stooq: '^ndx', file: 'src/data/ndx.json', decimals: 0 },
+  { key: 'spx', name: 'S&P 500', yahoo: '^GSPC', nasdaq: 'SPX', stooq: '^spx', file: 'src/data/spx.json', decimals: 2 },
 ]
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const num = v => typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/[$,\s]/g, ''))
 
+// Node's own fetch first; if a site turns it away, the same request through curl
 async function get(url, headers = {}, type = 'json') {
-  const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json, text/plain, */*', ...headers }, signal: AbortSignal.timeout(20000) })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return type === 'json' ? res.json() : res.text()
+  const h = { 'User-Agent': UA, Accept: 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', ...headers }
+  let body
+  try {
+    const res = await fetch(url, { headers: h, signal: AbortSignal.timeout(25000) })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    body = await res.text()
+  } catch (e) {
+    const argv = ['-sS', '--compressed', '--max-time', '25', '-w', '\n%{http_code}', ...Object.entries(h).flatMap(([k, v]) => ['-H', `${k}: ${v}`]), url]
+    const out = await new Promise(resolve => execFile('curl', argv, { maxBuffer: 1 << 24 }, (err, stdout) => resolve(err ? null : stdout)))
+    const code = out && out.slice(out.lastIndexOf('\n') + 1)
+    if (!out || code !== '200') throw new Error(`${e.message}; curl ${code || 'failed'}`)
+    body = out.slice(0, out.lastIndexOf('\n'))
+  }
+  return type === 'json' ? JSON.parse(body) : body
 }
 
 async function tries(label, fn, n = 3) {
   let last
   for (let i = 0; i < n; i++) {
-    try { return await fn() } catch (e) { last = e; console.log(`  ${label}: try ${i + 1} failed (${e.message})`); await sleep(4000 * (i + 1)) }
+    try { return await fn() } catch (e) { last = e; console.log(`  ${label}: try ${i + 1} failed (${e.message})`); await sleep(3000 * (i + 1)) }
   }
   throw last
 }
@@ -47,8 +61,12 @@ async function yahooSession() {
   if (yahooAuth !== undefined) return yahooAuth
   yahooAuth = null
   try {
-    const res = await fetch('https://fc.yahoo.com/', { headers: { 'User-Agent': UA }, redirect: 'manual', signal: AbortSignal.timeout(20000) })
-    const cookie = (res.headers.getSetCookie?.() || []).map(c => c.split(';')[0]).join('; ')
+    let cookie = ''
+    for (const page of ['https://fc.yahoo.com/', 'https://finance.yahoo.com/quote/%5EGSPC/']) {
+      const res = await fetch(page, { headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' }, redirect: 'manual', signal: AbortSignal.timeout(20000) })
+      cookie = (res.headers.getSetCookie?.() || []).map(c => c.split(';')[0]).filter(c => /^A[13]S?=/.test(c)).join('; ')
+      if (cookie) break
+    }
     if (cookie) {
       const crumb = await get('https://query2.finance.yahoo.com/v1/test/getcrumb', { Cookie: cookie }, 'text')
       if (crumb && !crumb.includes('<')) yahooAuth = { cookie, crumb: crumb.trim() }
@@ -84,7 +102,7 @@ async function fromNasdaq(ix) {
 
 // Cboe's free delayed daily history for the index
 async function fromCboe(ix) {
-  const json = await tries('Cboe', () => get(`https://cdn.cboe.com/api/global/delayed_quotes/charts/historical/_${ix.nasdaq}.json`))
+  const json = await tries('Cboe', () => get(`https://cdn.cboe.com/api/global/delayed_quotes/charts/historical/_${ix.nasdaq}.json`, { Origin: 'https://www.cboe.com', Referer: 'https://www.cboe.com/' }))
   const rows = Array.isArray(json?.data) ? json.data : null
   if (!rows) throw new Error('no price list in the response (keys: ' + Object.keys(json || {}).join(', ') + ')')
   const today = dayIn(now.getTime() / 1000, 'America/New_York')
@@ -96,7 +114,18 @@ async function fromCboe(ix) {
   return out.slice(-30)
 }
 
-const SOURCES = [['Yahoo', fromYahoo], ['Nasdaq', fromNasdaq], ['Cboe', fromCboe]]
+// Stooq's free daily price file
+async function fromStooq(ix) {
+  const text = await tries('Stooq', () => get(`https://stooq.com/q/d/l/?s=${encodeURIComponent(ix.stooq)}&i=d&d1=${new Date(now.getTime() - 35 * 864e5).toISOString().slice(0, 10).replace(/-/g, '')}`, {}, 'text'))
+  const lines = text.trim().split(/\r?\n/)
+  if (!/^Date,Open,High,Low,Close/i.test(lines[0] || '')) throw new Error('not a price file: ' + (lines[0] || '').slice(0, 60))
+  const today = dayIn(now.getTime() / 1000, 'America/New_York')
+  const nyHour = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now)
+  return lines.slice(1).map(l => l.split(',')).map(c => [c[0], num(c[1]), num(c[2]), num(c[3]), num(c[4])])
+    .filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && r.slice(1).every(v => v > 0) && (r[0] < today || nyHour >= 17))
+}
+
+const SOURCES = [['Yahoo', fromYahoo], ['Nasdaq', fromNasdaq], ['Cboe', fromCboe], ['Stooq', fromStooq]]
 
 // The day a bar belongs to, in the exchange's own time zone (New York)
 const dayIn = (ts, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts * 1000))
@@ -182,4 +211,12 @@ for (const ix of INDEXES) {
   if (data.at(-1) !== lastSaved && !dry) fs.writeFileSync(file, JSON.stringify(data))
 }
 console.log(dry ? `Dry run: ${changed} new candles, nothing written.` : `${changed} new candles written.`)
-if (failed === INDEXES.length) process.exit(1)
+// A miss is retried by the next run. Only flag the run as failed once a chart is several weekdays behind.
+const behind = INDEXES.map(ix => {
+  const last = JSON.parse(fs.readFileSync(path.join(root, ix.file), 'utf8')).at(-1)[0]
+  let n = 0
+  for (let t = Date.parse(last + 'T12:00:00Z') + 864e5; t < Date.parse(dayIn(now.getTime() / 1000, 'America/New_York') + 'T12:00:00Z'); t += 864e5) if (![0, 6].includes(new Date(t).getUTCDay())) n++
+  return n
+})
+if (failed) console.log(`::warning::No price source answered for ${failed} of the indexes this run.`)
+if (!dry && Math.max(...behind) > 3) { console.log('::error::The charts are more than three weekdays behind.'); process.exit(1) }
