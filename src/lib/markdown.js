@@ -64,6 +64,7 @@ function parseValuation(body, issue) {
     price: n('price'), low: n(o.bear ? 'bear' : 'low'), mid: n(o.base ? 'base' : 'mid'), high: n(o.bull ? 'bull' : 'high'),
     likelyLow: o['likely-low'] ? n('likely-low') : null, likelyHigh: o['likely-high'] ? n('likely-high') : null,
     method: o.method || '',
+    check: o.check || '',
     marks: (o.marks || '').split(';').map(s => s.split('=')).filter(p => p.length === 2)
       .map(([t, v]) => ({ t: t.trim(), v: parseFloat(v.replace(/[$,]/g, '')) })),
   }

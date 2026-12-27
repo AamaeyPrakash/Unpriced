@@ -46,7 +46,7 @@ export function ValuationRange({ v, compact = false, level = 3 }) {
         <div><span>Gap to price</span><b>{gap >= 0 ? '+' : '−'}{Math.abs(gap).toFixed(1)}%</b></div>
         <div><span>{hasLikely ? 'Likely range' : 'Range'}</span><b>{usd(ll)}–{usd(lh)}</b></div>
       </div>
-      {!compact && <p className="note" style={{ margin: 0 }}>{v.method}.{hasLikely ? ' The bear and bull cases come from the cash-flow model alone.' : ''} These are my estimates, not price targets or advice.</p>}
+      {!compact && <p className="note" style={{ margin: 0 }}>{v.method}.{hasLikely ? ' The bear and bull cases come from the cash-flow model alone.' : ''}{v.check ? ` Check: ${v.check}.` : ''} These are my estimates, not price targets or advice.</p>}
     </div>
   )
 }
