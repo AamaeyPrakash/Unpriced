@@ -3,7 +3,7 @@ import { calls, valuations } from '../data/issues.js'
 
 export function ValuationRange({ v, compact = false, level = 3 }) {
   const H = level === 2 ? 'h2' : 'h3'
-  const marks = [v.low, v.high, v.price, v.mid, ...v.marks.map(m => m.v)]
+  const marks = [v.low, v.high, v.price, v.mid]
   const lo = Math.min(...marks) * 0.9, hi = Math.max(...marks) * 1.04
   const at = n => ((n - lo) / (hi - lo)) * 100
   const gap = ((v.mid / v.price - 1) * 100)
@@ -19,13 +19,11 @@ export function ValuationRange({ v, compact = false, level = 3 }) {
           <H className="t" style={{ marginTop: 6 }}>{v.name}: my value range against the price</H>
         </div>
       </div>
-      <div className="rail" role="img" aria-label={`Likely value ${usd(ll)} to ${usd(lh)}, base ${usd(v.mid)}, price ${usd(Math.round(v.price))}${hasLikely ? `, bear case ${usd(v.low)}, bull case ${usd(v.high)}` : ''}`}>
+      <div className="rail" role="img" aria-label={`Valuation ${usd(v.mid)}, likely value ${usd(ll)} to ${usd(lh)}, price ${usd(Math.round(v.price))}${hasLikely ? `, bear case ${usd(v.low)}, bull case ${usd(v.high)}` : ''}`}>
         <div className="track" />
         {hasLikely && <div className="band outer" style={{ left: at(v.low) + '%', width: at(v.high) - at(v.low) + '%' }} />}
         <div className="band" style={{ left: at(ll) + '%', width: at(lh) - at(ll) + '%' }} />
-        {!compact && v.marks.map(m => (
-          <div key={m.t} className="ext" style={{ left: at(m.v) + '%' }} title={`${m.t}: $${m.v.toLocaleString()}`} />
-        ))}
+        <div className="mk mid" style={{ left: at(v.mid) + '%' }} title={`Valuation ${usd(v.mid)}`}>{compact ? usd(v.mid) : `Valuation ${usd(v.mid)}`}</div>
         <div className="mk price" style={{ left: at(v.price) + '%' }}>${Math.round(v.price)}</div>
         <div className="tick" style={{ left: at(ll) + '%' }}>{usd(ll)}</div>
         <div className="tick" style={{ left: at(lh) + '%' }}>{usd(lh)}</div>
@@ -37,7 +35,7 @@ export function ValuationRange({ v, compact = false, level = 3 }) {
           <span><i className="lg-band" />{hasLikely ? 'Likely value range' : 'My value range'}</span>
           {hasLikely && <span><i className="lg-band outer" />Bear to bull cases</span>}
           <span><i className="lg-dot" />Price on the day</span>
-          {v.marks.map(m => <span key={m.t}><i className="lg-tick" />{m.t} ${m.v.toLocaleString()}</span>)}
+          <span><i className="lg-tick val" />Valuation</span>
         </div>
       )}
       <div className="vfacts">
@@ -46,7 +44,17 @@ export function ValuationRange({ v, compact = false, level = 3 }) {
         <div><span>Gap to price</span><b>{gap >= 0 ? '+' : '−'}{Math.abs(gap).toFixed(1)}%</b></div>
         <div><span>{hasLikely ? 'Likely range' : 'Range'}</span><b>{usd(ll)}–{usd(lh)}</b></div>
       </div>
-      {!compact && <p className="note" style={{ margin: 0 }}>{v.method}.{hasLikely ? ' The bear and bull cases come from the cash-flow model alone.' : ''}{v.check ? ` Check: ${v.check}.` : ''} These are my estimates, not price targets or advice.</p>}
+      {!compact && <p className="note" style={{ margin: 0 }}>These are my estimates, not price targets or advice.</p>}
+      {!compact && (
+        <details className="howbuilt" open>
+          <summary>How it’s built</summary>
+          <ul>
+            <li>{v.method}.</li>
+            {hasLikely && <li>The bear and bull cases come from the cash-flow model alone.</li>}
+            {v.check && <li>Check: {v.check}.</li>}
+          </ul>
+        </details>
+      )}
     </div>
   )
 }
