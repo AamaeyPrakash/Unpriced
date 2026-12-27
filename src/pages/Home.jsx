@@ -51,10 +51,10 @@ function IssueRow({ issue, first }) {
       <div id={id} className="issue-more" hidden={!open}>
         <p className="call">{issue.call}</p>
         <ul className="brief">{issue.brief.map((t, i) => <li key={i}>{t}</li>)}</ul>
-        <div className="row">
-          <a className="btn" href={'#' + issue.id}>Read the full issue <Icon n="arrow" s={16} /></a>
-          <span className="mute row" style={{ gap: 6, fontSize: 14 }}><Icon n="clock" s={15} />{issue.minutes} min read</span>
-        </div>
+      </div>
+      <div className="row issue-foot">
+        <a className="btn" href={'#' + issue.id}>Read the full issue <Icon n="arrow" s={16} /></a>
+        <span className="mute row" style={{ gap: 6, fontSize: 14 }}><Icon n="clock" s={15} />{issue.minutes} min read</span>
       </div>
     </article>
   )
