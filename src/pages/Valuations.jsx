@@ -8,7 +8,7 @@ const steps = [
   ['What the price assumes', 'Working back from today’s price to the earnings it needs.'],
   ['Base rates', 'What happened in past cycles like this one.'],
   ['Quality and sentiment', 'Returns on capital, cash flow and how crowded the view is.'],
-  ['The range', 'A middle value that is 60% cash-flow model and 40% a market multiple, a likely range around it, and bear and bull cases from the cash-flow model.'],
+  ['The range', 'A valuation that is 60% cash-flow model and 40% a market multiple, a likely range around it, and bear and bull cases from the cash-flow model.'],
   ['Where the price sits', 'The price on the day against the likely range and the bear and bull cases.'],
 ]
 

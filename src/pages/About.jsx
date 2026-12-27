@@ -40,7 +40,7 @@ export default function About() {
           ))}
         </div>
         <h2>How valuations and forecasts work</h2>
-        <p>Each valuation ends with a middle value, which is 60% a cash-flow model and 40% a market multiple, a likely range around it, and a bear case and a bull case from the cash-flow model. I show where the price sits against that range, and I don’t give buy or sell views on named stocks. None of these numbers are price targets.</p>
+        <p>Each valuation ends with a single valuation figure, which is 60% a cash-flow model and 40% a market multiple, a likely range around it, and a bear case and a bull case from the cash-flow model. I show where the price sits against that range, and I don’t give buy or sell views on named stocks. None of these numbers are price targets.</p>
         <p>Forecasts carry a confidence word: high means about 85%, medium-high about 70% to 75% and medium about 60%. Each issue opens by marking the calls from the week before, so you can see whether those words hold up.</p>
         <h2>Disclaimer</h2>
         <p style={{ fontSize: 15 }}>This blog shares my personal views for educational purposes only. It is not investment advice or a recommendation to buy, sell or hold any security. I am a student, not a licensed adviser, and I hold no licence from any UAE regulator. Numbers come from public sources and may contain errors. Forecasts are my own and may be wrong. Views are my own and not those of NYU, NYU Abu Dhabi or any organisation I am part of.</p>

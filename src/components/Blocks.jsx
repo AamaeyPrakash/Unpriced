@@ -42,7 +42,7 @@ export function ValuationRange({ v, compact = false, level = 3 }) {
       )}
       <div className="vfacts">
         <div><span>Price at call</span><b>${v.price.toFixed(2)}</b></div>
-        <div><span>Middle value</span><b style={{ color: 'var(--teal)' }}>${v.mid}</b></div>
+        <div><span>Valuation</span><b style={{ color: 'var(--teal)' }}>${v.mid}</b></div>
         <div><span>Gap to price</span><b>{gap >= 0 ? '+' : '−'}{Math.abs(gap).toFixed(1)}%</b></div>
         <div><span>{hasLikely ? 'Likely range' : 'Range'}</span><b>{usd(ll)}–{usd(lh)}</b></div>
       </div>
