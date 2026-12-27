@@ -26,6 +26,8 @@ jobs:
           node-version: 20
       - name: Add the day's candles
         run: node scripts/update-markets.mjs
+        env:
+          EODHD_API_KEY: ${{ secrets.EODHD_API_KEY }}
       - name: Commit them if anything changed
         run: |
           if git diff --quiet -- src/data/ndx.json src/data/spx.json; then

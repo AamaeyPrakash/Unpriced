@@ -1,8 +1,9 @@
 // Weekday market candles: adds each finished trading day's open, high, low and close for the
 // Nasdaq 100 and S&P 500 to src/data/ndx.json and src/data/spx.json, which the home page charts read.
-// Prices come from free public quote pages with no key: Yahoo Finance, Nasdaq and Cboe,
-// a month of days each. These sites don't always answer GitHub's servers, so the job runs again
-// through the night and the first run that gets an answer fills in every missing day.
+// Prices come first from EODHD (free plan, key kept as a GitHub secret), then from free public quote
+// pages with no key: Yahoo Finance, Nasdaq and Cboe, a month of days each. These pages don't always
+// answer GitHub's servers, so the job runs again through the night, and the first run that gets an
+// answer fills in every missing day.
 // A day is added only if every source that has it agrees on the close.
 // Looking back a month means a missed run or a long weekend is filled in by the next run.
 // Days already saved are never rewritten.
@@ -23,8 +24,8 @@ const nowArg = args.includes('--now') ? args[args.indexOf('--now') + 1] : null
 const now = nowArg ? new Date(nowArg) : new Date()
 
 const INDEXES = [
-  { key: 'ndx', name: 'Nasdaq 100', yahoo: '^NDX', nasdaq: 'NDX', file: 'src/data/ndx.json', decimals: 0 },
-  { key: 'spx', name: 'S&P 500', yahoo: '^GSPC', nasdaq: 'SPX', file: 'src/data/spx.json', decimals: 2 },
+  { key: 'ndx', name: 'Nasdaq 100', yahoo: '^NDX', nasdaq: 'NDX', eodhd: 'NDX.INDX', file: 'src/data/ndx.json', decimals: 0 },
+  { key: 'spx', name: 'S&P 500', yahoo: '^GSPC', nasdaq: 'SPX', eodhd: 'GSPC.INDX', file: 'src/data/spx.json', decimals: 2 },
 ]
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -115,7 +116,24 @@ async function fromCboe(ix) {
   return out.slice(-30)
 }
 
-const SOURCES = [['Yahoo', fromYahoo], ['Nasdaq', fromNasdaq], ['Cboe', fromCboe]]
+// EODHD's end-of-day prices, with the free key saved in GitHub as EODHD_API_KEY. The free plan
+// allows 20 calls a day, so only the first five runs after the close use it (two calls each).
+async function fromEodhd(ix) {
+  const key = process.env.EODHD_API_KEY
+  const hour = now.getUTCHours()
+  if (!key) throw new Error('no key saved')
+  if (!fromDir && !nowArg && process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch' && ![22, 23, 0, 1, 2].includes(hour)) throw new Error('saved for the first runs of the night')
+  const from = new Date(now.getTime() - 35 * 864e5).toISOString().slice(0, 10)
+  const rows = await tries('EODHD', () => get(`https://eodhd.com/api/eod/${ix.eodhd}?api_token=${encodeURIComponent(key)}&fmt=json&period=d&from=${from}`), 2)
+  if (!Array.isArray(rows)) throw new Error('no price list in the response')
+  const today = dayIn(now.getTime() / 1000, 'America/New_York')
+  const nyHour = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now)
+  return rows.map(r => [String(r.date).slice(0, 10), num(r.open), num(r.high), num(r.low), num(r.close)])
+    .filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && r.slice(1).every(v => v > 0) && (r[0] < today || nyHour >= 17))
+    .sort((x, y) => x[0] < y[0] ? -1 : 1)
+}
+
+const SOURCES = [['EODHD', fromEodhd], ['Yahoo', fromYahoo], ['Nasdaq', fromNasdaq], ['Cboe', fromCboe]]
 
 // The day a bar belongs to, in the exchange's own time zone (New York)
 const dayIn = (ts, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts * 1000))
