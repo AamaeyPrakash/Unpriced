@@ -307,6 +307,9 @@ th { font-weight: 550; color: var(--mute); font-size: 13.5px; }
 tr:last-child td { border-bottom: 0; }
 tr.grp td { font-weight: 600; color: var(--ink); padding-top: 16px; font-size: 14px; }
 td.wrap-cell { white-space: normal; text-align: left; }
+.prose-tbl th, .prose-tbl td { text-align: left; white-space: normal; vertical-align: top; overflow-wrap: break-word; }
+.prose-tbl th.num, .prose-tbl td.num { text-align: right; white-space: nowrap; }
+.prose-tbl th:first-child, .prose-tbl td:first-child { min-width: 11em; }
 @media (max-width: 600px) {
   table { font-size: 13.5px; }
   th, td { padding: 9px 8px; }
@@ -319,6 +322,8 @@ td.wrap-cell { white-space: normal; text-align: left; }
   .stack td::before { content: attr(data-l); float: inline-start; width: 7em; margin-inline-start: -7.5em; color: var(--mute); font-size: 12.5px; }
   .stack td:first-child { padding-inline-start: 4px; font-weight: 600; color: var(--ink); }
   .stack td:first-child::before { display: none; }
+  .prose-tbl.stack td.num { text-align: start; white-space: normal; }
+  .prose-tbl.stack td:first-child { min-width: 0; }
 }
 
 /* Glossary term in text */

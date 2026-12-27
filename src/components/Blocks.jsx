@@ -112,12 +112,17 @@ export function MarketsTable({ markets, closes }) {
   )
 }
 
+// Prose tables: every cell wraps, nothing scrolls sideways, and rows stack as small cards on narrow screens.
+// A column whose cells are all figures is right-aligned.
+const isFigure = c => /^[\s*]*(about\s+)?[-−+$€£₹]?\d/i.test(String(c ?? '')) || /^[\s*]*(n\/a|–|—)?[\s*]*$/i.test(String(c ?? ''))
 export function SimpleTable({ head, rows }) {
+  const num = head.map((_, j) => j > 0 && rows.every(r => isFigure(r[j])))
+  const label = j => String(head[j] || '').replace(/\*/g, '')
   return (
     <div className="tw glass">
-      <table className="fixed-sm wrap-sm">
-        <thead><tr>{head.map((h, i) => <th key={i}>{h || <span className="sr">Item</span>}</th>)}</tr></thead>
-        <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}><Rich text={c} terms={false} /></td>)}</tr>)}</tbody>
+      <table className="prose-tbl stack">
+        <thead><tr>{head.map((h, i) => <th key={i} className={num[i] ? 'num' : undefined}>{h || <span className="sr">Item</span>}</th>)}</tr></thead>
+        <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} data-l={label(j)} className={num[j] ? 'num' : undefined}><Rich text={c} terms={false} /></td>)}</tr>)}</tbody>
       </table>
     </div>
   )
