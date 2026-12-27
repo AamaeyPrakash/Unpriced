@@ -42,11 +42,11 @@ export function ValuationRange({ v, compact = false, level = 3 }) {
       )}
       <div className="vfacts">
         <div><span>Price at call</span><b>${v.price.toFixed(2)}</b></div>
-        <div><span>Base value</span><b style={{ color: 'var(--teal)' }}>${v.mid}</b></div>
+        <div><span>Middle value</span><b style={{ color: 'var(--teal)' }}>${v.mid}</b></div>
         <div><span>Gap to price</span><b>{gap >= 0 ? '+' : '−'}{Math.abs(gap).toFixed(1)}%</b></div>
         <div><span>{hasLikely ? 'Likely range' : 'Range'}</span><b>{usd(ll)}–{usd(lh)}</b></div>
       </div>
-      {!compact && <p className="note" style={{ margin: 0 }}>{v.method}.{hasLikely ? ' The bear and bull cases show how far a turn in the cycle could move the value.' : ''} These are my estimates, not price targets or advice.</p>}
+      {!compact && <p className="note" style={{ margin: 0 }}>{v.method}.{hasLikely ? ' The bear and bull cases come from the cash-flow model alone.' : ''} These are my estimates, not price targets or advice.</p>}
     </div>
   )
 }
@@ -81,11 +81,11 @@ export function CallsTable({ issue, showResult = true }) {
   )
 }
 
-export function MarketsTable({ markets }) {
+export function MarketsTable({ markets, closes }) {
   return (
     <div className="tw glass">
       <table className="fixed-sm">
-        <thead><tr><th>Market</th><th>Close (18 Dec)</th><th>Week</th><th>2026</th></tr></thead>
+        <thead><tr><th>Market</th><th>{closes ? `Close (${closes})` : 'Close'}</th><th>Week</th><th>2026</th></tr></thead>
         <tbody>
           {markets.map(g => [
             <tr key={g.group} className="grp"><td colSpan="4">{g.group}</td></tr>,

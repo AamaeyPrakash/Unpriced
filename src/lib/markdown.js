@@ -91,6 +91,7 @@ export function parseIssue(src, file = '') {
     draft: /^(yes|true)$/i.test(meta.draft || ''),
     title: meta.title || 'Untitled',
     week: meta.week || '',
+    closes: meta.closes || '',
     published: meta.date || '',
     tags: (meta.tags || '').split(',').map(t => t.trim()).filter(Boolean),
     call: meta.call || '',

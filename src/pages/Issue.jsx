@@ -119,7 +119,7 @@ export default function Issue({ issue, openTerm, toast, go }) {
       case 'p': return <p key={i}><Rich k={'p' + i} text={b.text} /></p>
       case 'note': return <p key={i} className="note">{b.text}</p>
       case 'list': return <ul key={i}>{b.items.map((t, j) => <li key={j}><Rich k={'l' + i + '.' + j} text={t} terms={b !== issue.blocks.at(-2)} /></li>)}</ul>
-      case 'markets': return <MarketsTable key={i} markets={issue.markets} />
+      case 'markets': return <MarketsTable key={i} markets={issue.markets} closes={issue.closes} />
       case 'table': return <SimpleTable key={i} head={b.head} rows={b.rows} />
       case 'calls': return <CallsTable key={i} issue={b.issue} showResult={false} />
       case 'valuation': return <ValuationRange key={i} v={findValuation(b.ref)} />
